@@ -5,7 +5,17 @@ export const stringify = (node: AnyNode, builder) => {
   logger.info(`Stringify called.`);
 
   try {
-    node.root().nodes.forEach((node) => {
+    const root = node.root();
+    const nodes = root.nodes;
+
+    if (nodes.length === 0) {
+      // No inline styles — return the original TypeScript source unchanged to
+      // prevent stylelint's fix mode from writing an empty string back to disk.
+      builder(root.raws.angularSource ?? "");
+      return;
+    }
+
+    nodes.forEach((node) => {
       builder(node.raws.angularCodeBefore, node);
       postcssStringify(node, builder);
       builder(node.raws.angularCodeAfter, node);
